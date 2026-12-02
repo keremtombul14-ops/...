@@ -271,11 +271,11 @@ function fillProperties(){
 }
 function updatePropertyFields(){
   if(!selected)return;
-  ['X','Y','Z'].forEach((axis,i)=>{$('pos'+axis).value=selected.position.getComponent(i).toFixed(2);$('rot'+axis).value=THREE.MathUtils.radToDeg(selected.rotation.getComponent(i)).toFixed(1);});
+  const angles=[selected.rotation.x,selected.rotation.y,selected.rotation.z];['X','Y','Z'].forEach((axis,i)=>{$('pos'+axis).value=selected.position.getComponent(i).toFixed(2);$('rot'+axis).value=THREE.MathUtils.radToDeg(angles[i]).toFixed(1);});
 }
 function commitTransform(){
   if(!selected)return;
-  ['X','Y','Z'].forEach((axis,i)=>{const p=parseFloat($('pos'+axis).value);const r=parseFloat($('rot'+axis).value);if(Number.isFinite(p))selected.position.setComponent(i,p);if(Number.isFinite(r))selected.rotation.setComponent(i,THREE.MathUtils.degToRad(r));});
+  const angles=[selected.rotation.x,selected.rotation.y,selected.rotation.z];['X','Y','Z'].forEach((axis,i)=>{const p=parseFloat($('pos'+axis).value);const r=parseFloat($('rot'+axis).value);if(Number.isFinite(p))selected.position.setComponent(i,p);if(Number.isFinite(r))angles[i]=THREE.MathUtils.degToRad(r);});selected.rotation.set(angles[0],angles[1],angles[2]);
 }
 ['X','Y','Z'].forEach(axis=>{$('pos'+axis).addEventListener('change',commitTransform);$('rot'+axis).addEventListener('change',commitTransform);});
 $('propName').addEventListener('change',()=>{if(selected){selected.userData.name=$('propName').value||labels[selected.userData.type];$('selectionStatus').textContent=objects.length+' nesne • '+selected.userData.name;}});
