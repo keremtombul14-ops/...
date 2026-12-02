@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      // A user may read and write only their own profile document.
+      allow read, create, update, delete: if request.auth != null
+        && request.auth.uid == userId;
+
+      match /projects/{projectId} {
+        // Every project belongs to the authenticated owner in the path.
+        allow read, create, update, delete: if request.auth != null
+          && request.auth.uid == userId;
+      }
+    }
+  }
+}
