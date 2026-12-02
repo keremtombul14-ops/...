@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MECHLAB 3D — Mekanik Tasarım Atölyesi</title>
+<meta name="description" content="Dişli, krank ve mekanik sistemler için tarayıcı tabanlı 3B tasarım atölyesi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/"}}</script>
+<style>
+:root{--bg:#0a0e14;--panel:#111821;--panel2:#151f2a;--line:#263442;--muted:#8192a4;--text:#edf4fa;--accent:#52d6a3;--accent2:#9bf0cc;--blue:#6e9dff;--danger:#ff6b75;--shadow:0 16px 45px #0006}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Manrope,system-ui,sans-serif;height:100vh;overflow:hidden}button,input,select,textarea{font:inherit}button{cursor:pointer;color:inherit}.app{height:100vh;display:grid;grid-template-columns:250px minmax(420px,1fr) 292px;grid-template-rows:64px minmax(0,1fr);background:radial-gradient(ellipse at 60% 40%,#14212a 0%,#0a0e14 62%)}
+.topbar{grid-column:1/4;display:flex;align-items:center;gap:18px;padding:0 20px;border-bottom:1px solid var(--line);background:#0d131bf2;z-index:3}.brand{display:flex;align-items:center;gap:10px;min-width:210px}.brandmark{height:34px;width:34px;border-radius:10px;background:linear-gradient(135deg,#5be3ac,#2c9278);display:grid;place-items:center;color:#052318;font-weight:900;font-size:18px;box-shadow:0 0 22px #52d6a333}.brandname{font-weight:800;letter-spacing:.1em;font-size:14px}.brandname span{color:var(--accent)}.top-sep{height:26px;width:1px;background:var(--line)}.project-title{display:flex;align-items:center;gap:9px;font-size:13px;color:#dce7ef}.project-title small{color:var(--muted);font-size:11px}.top-spacer{flex:1}.save-state{font:11px "DM Mono",monospace;color:var(--muted);display:flex;align-items:center;gap:7px}.save-dot{height:7px;width:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px #52d6a3}.btn{border:1px solid var(--line);background:#17222d;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:.18s}.btn:hover{border-color:#577368;background:#1b2b34}.btn.primary{background:var(--accent);border-color:var(--accent);color:#062218}.btn.primary:hover{background:var(--accent2)}.btn.ghost{background:transparent}.btn.danger{color:var(--danger)}.btn.icon{width:36px;height:34px;padding:0;font-size:16px}.avatar-btn{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#151f2a;border-radius:9px;padding:5px 10px 5px 6px;font-size:12px;font-weight:700}.avatar{width:27px;height:27px;border-radius:8px;background:#263a47;display:grid;place-items:center;color:var(--accent);font-size:12px;overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}
+.sidebar{grid-column:1;grid-row:2;background:#0e151d;border-right:1px solid var(--line);padding:18px 13px;overflow:auto}.side-label{font:10px "DM Mono",monospace;letter-spacing:.16em;color:#708397;text-transform:uppercase;margin:15px 9px 9px}.navitem{width:100%;display:flex;align-items:center;gap:11px;border:0;background:transparent;padding:10px 11px;border-radius:8px;text-align:left;color:#a9b8c7;font-size:12px;font-weight:600;margin:2px 0}.navitem:hover,.navitem.active{background:#1a2933;color:#f3fbff}.navitem.active{box-shadow:inset 2px 0 var(--accent)}.navicon{width:20px;text-align:center;font-size:16px;color:#8ca1b2}.navitem.active .navicon{color:var(--accent)}.part-card{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid transparent;border-radius:9px;margin:3px 0;cursor:pointer;transition:.15s}.part-card:hover{background:#18242e;border-color:#324656;transform:translateX(2px)}.part-icon{width:37px;height:37px;flex:none;border-radius:9px;background:linear-gradient(145deg,#243746,#18232e);display:grid;place-items:center;font-size:19px;border:1px solid #334756}.part-meta{min-width:0}.part-meta strong{font-size:11px;display:block}.part-meta span{font-size:10px;color:var(--muted)}.part-add{margin-left:auto;color:#8195a5;font-size:17px}.category-chip{display:inline-block;color:#87a3b3;background:#17242e;border:1px solid #2b3b48;border-radius:5px;padding:3px 6px;font:9px "DM Mono",monospace;margin:8px 4px 0 8px}
+.workspace{grid-column:2;grid-row:2;position:relative;min-width:0;overflow:hidden}.viewport{position:absolute;inset:0}.viewport canvas{display:block;width:100%;height:100%;outline:none}.canvas-top{position:absolute;left:18px;right:18px;top:15px;display:flex;align-items:center;gap:8px;z-index:2;pointer-events:none}.toolbar-group{display:flex;gap:4px;padding:4px;background:#101922df;border:1px solid #2b3b48;border-radius:10px;box-shadow:var(--shadow);pointer-events:auto;backdrop-filter:blur(10px)}.toolbtn{height:31px;min-width:34px;border:0;background:transparent;border-radius:6px;color:#9fb0bf;font-size:12px}.toolbtn:hover,.toolbtn.active{background:#253844;color:var(--accent)}.toolbar-spacer{flex:1}.canvas-hint{pointer-events:none;color:#90a1ae;background:#101922bb;border:1px solid #273844;padding:8px 11px;border-radius:8px;font-size:10px;backdrop-filter:blur(8px)}.canvas-bottom{position:absolute;bottom:14px;left:17px;right:17px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}.status-pill{background:#101922dd;border:1px solid #2a3a47;padding:7px 10px;border-radius:8px;color:#97a9b7;font:10px "DM Mono",monospace;backdrop-filter:blur(8px)}.axis-legend{display:flex;gap:12px;color:#8da0ae;font:10px "DM Mono",monospace;background:#101922d9;border:1px solid #2a3a47;padding:7px 10px;border-radius:8px}.axis-legend b:nth-child(1){color:#ff7b7b}.axis-legend b:nth-child(2){color:#7bda9e}.axis-legend b:nth-child(3){color:#75aaff}
+.inspector{grid-column:3;grid-row:2;background:#0e151d;border-left:1px solid var(--line);overflow:auto;padding:0 0 20px}.inspector-head{padding:18px 17px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.inspector-head h3{margin:0;font-size:13px}.inspector-head span{color:var(--muted);font-size:10px}.panel-section{padding:16px 16px 14px;border-bottom:1px solid #202d39}.section-title{display:flex;align-items:center;justify-content:space-between;font:10px "DM Mono",monospace;color:#8ea1b2;text-transform:uppercase;letter-spacing:.12em;margin-bottom:12px}.field{margin:10px 0}.field label{display:block;font-size:10px;color:#91a3b2;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;background:#111c26;border:1px solid #2b3b49;border-radius:7px;padding:8px 9px;color:#e5eef4;font-size:11px;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:#4dba92;box-shadow:0 0 0 2px #52d6a31c}.field-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.field-row.three{grid-template-columns:repeat(3,1fr)}.field .unit{color:#708596;font-size:9px;margin-left:4px}.input-with-unit{position:relative}.input-with-unit input{padding-right:35px}.input-with-unit em{position:absolute;right:9px;top:9px;font-size:9px;color:#6f8394;font-style:normal}.empty-inspector{padding:34px 22px;text-align:center;color:#8092a2}.empty-icon{height:52px;width:52px;margin:0 auto 13px;border:1px solid #314451;background:#182631;border-radius:14px;display:grid;place-items:center;font-size:23px}.empty-inspector strong{display:block;color:#c4d0db;font-size:12px;margin-bottom:6px}.empty-inspector p{font-size:10px;line-height:1.6;margin:0}.swatches{display:flex;gap:7px;flex-wrap:wrap}.swatch{height:22px;width:22px;border-radius:6px;border:2px solid #667786;cursor:pointer}.swatch.active{outline:2px solid var(--accent);outline-offset:2px;border-color:#fff}.panel-actions{display:flex;gap:7px}.panel-actions .btn{flex:1}
+.modal-backdrop{position:fixed;inset:0;background:#03070bd9;display:none;align-items:center;justify-content:center;z-index:20;padding:20px;backdrop-filter:blur(8px)}.modal-backdrop.show{display:flex}.modal{width:min(520px,100%);background:#111b25;border:1px solid #354655;border-radius:16px;box-shadow:0 28px 80px #000a;padding:22px}.modal h2{font-size:18px;margin:0 0 6px}.modal p{font-size:11px;line-height:1.65;color:#9dafbd;margin:0 0 16px}.modal .field textarea{min-height:95px;resize:vertical;font:10px "DM Mono",monospace}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.modal-note{border:1px solid #314354;background:#16232d;border-radius:8px;padding:10px;color:#9db0bf;font-size:10px;line-height:1.6;margin-top:12px}.google-btn{width:100%;justify-content:center;background:#f6f8fa;color:#1b252d;border-color:#f6f8fa;padding:12px}.google-btn:hover{background:#e8eef2;color:#1b252d}.google-g{font-weight:900;font-size:15px;color:#4285f4}.user-row{display:flex;align-items:center;gap:12px;padding:12px;background:#17232d;border:1px solid #30414e;border-radius:10px;margin:12px 0}.user-row .avatar{width:42px;height:42px}.user-row strong{display:block;font-size:12px}.user-row span{display:block;color:#8ea1b0;font-size:10px;margin-top:3px}.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:40;background:#1d2e38;border:1px solid #426451;color:#ddf8eb;padding:11px 16px;border-radius:9px;font-size:11px;box-shadow:var(--shadow);transition:.25s}.toast.show{opacity:1;transform:translate(-50%,0)}.hidden{display:none!important}
+@media(max-width:1050px){.app{grid-template-columns:210px minmax(350px,1fr) 260px}.brand{min-width:180px}.save-state{display:none}}
+@media(max-width:780px){body{overflow:auto}.app{height:auto;min-height:100vh;grid-template-columns:1fr;grid-template-rows:60px auto minmax(500px,65vh) auto}.topbar{grid-column:1;position:sticky;top:0;padding:0 10px;gap:9px}.brand{min-width:unset}.brandname{font-size:12px}.top-sep,.project-title{display:none}.sidebar{grid-column:1;grid-row:2;display:flex;gap:7px;overflow:auto;padding:9px;border-right:0;border-bottom:1px solid var(--line)}.side-label,.navitem{display:none}.part-card{min-width:125px;margin:0}.workspace{grid-column:1;grid-row:3;min-height:500px}.inspector{grid-column:1;grid-row:4;border-left:0;border-top:1px solid var(--line)}.canvas-hint{display:none}.topbar .btn{padding:8px}.avatar-btn span:last-child{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <div class="brand"><div class="brandmark">M</div><div class="brandname">MECH<span>LAB</span> <span style="color:#8192a4;font-weight:500">3D</span></div></div>
+  <div class="top-sep"></div>
+  <div class="project-title"><span>▧</span><span id="projectNameLabel">Dişli Mekanizması</span><small>• Taslak</small></div>
+  <div class="top-spacer"></div>
+  <div class="save-state"><span class="save-dot"></span><span id="saveStatus">Tarayıcıda çalışıyor</span></div>
+  <button class="btn ghost" id="newProjectBtn">＋ Yeni</button>
+  <button class="btn" id="saveBtn">▣ Kaydet</button>
+  <button class="btn primary" id="exportBtn">⇩ STL Dışa Aktar</button>
+  <button class="avatar-btn" id="accountBtn"><span class="avatar" id="avatarInitial">?</span><span id="accountLabel">Hesap</span><span>⌄</span></button>
+</header>
+<aside class="sidebar">
+  <div class="side-label">ÇALIŞMA ALANI</div>
+  <button class="navitem active"><span class="navicon">▦</span>3B Tasarım</button>
+  <button class="navitem" id="projectsBtn"><span class="navicon">▣</span>Projelerim</button>
+  <button class="navitem" id="assemblyBtn"><span class="navicon">⚙</span>Hazır düzenek</button>
+  <div class="side-label">PARÇA KÜTÜPHANESİ</div>
+  <div class="side-label" style="margin-top:4px">GÜÇ AKTARIMI</div>
+  <div class="part-card" data-part="gear"><div class="part-icon">⚙</div><div class="part-meta"><strong>Düz dişli</strong><span>Parametrik dişli</span></div><span class="part-add">＋</span></div>
+  <div class="part-card" data-part="rack"><div class="part-icon">▤</div><div class="part-meta"><strong>Kremayer</strong><span>Doğrusal dişli</span></div><span class="part-add">＋</span></div>
+  <div class="part-card" data-part="pulley"><div class="part-icon">◉</div><div class="part-meta"><strong>Kasnak</strong><span>Kayış aktarımı</span></div><span class="part-add">＋</span></div>
+  <div class="side-label">KRANK MEKANİZMASI</div>
+  <div class="part-card" data-part="crank"><div class="part-icon">⟳</div><div class="part-meta"><strong>Krank mili</strong><span>Eksantrik mil</span></div><span class="part-add">＋</span></div>
+  <div class="part-card" data-part="rod"><div class="part-icon">↔</div><div class="part-meta"><strong>Biyel kolu</strong><span>Bağlantı elemanı</span></div><span class="part-add">＋</span></div>
+  <div class="part-card" data-part="piston"><div class="part-icon">▥</div><div class="part-meta"><strong>Piston</strong><span>Silindir grubu</span></div><span class="part-add">＋</span></div>
+  <div class="side-label">MAKİNE ELEMANLARI</div>
+  <div class="part-card" data-part="bearing"><div class="part-icon">◎</div><div class="part-meta"><strong>Rulman</strong><span>Yataklama</span></div><span class="part-add">＋</span></div>
+  <div class="part-card" data-part="shaft"><div class="part-icon">━</div><div class="part-meta"><strong>Mil</strong><span>Silindirik mil</span></div><span class="part-add">＋</span></div>
+  <div class="part-card" data-part="nut"><div class="part-icon">⬡</div><div class="part-meta"><strong>Altıgen somun</strong><span>Bağlantı</span></div><span class="part-add">＋</span></div>
+  <div class="side-label">YAPI ELEMANLARI</div>
+  <div class="part-card" data-part="plate"><div class="part-icon">▰</div><div class="part-meta"><strong>Montaj plakası</strong><span>Deliksiz taban</span></div><span class="part-add">＋</span></div>
+  <div class="part-card" data-part="box"><div class="part-icon">▣</div><div class="part-meta"><strong>Kutu / blok</strong><span>Temel geometri</span></div><span class="part-add">＋</span></div>
+  <div class="category-chip">mm • METRİK</div><div class="category-chip">3B • PARAMETRİK</div>
+</aside>
+<main class="workspace">
+  <div class="viewport" id="viewport"></div>
+  <div class="canvas-top">
+    <div class="toolbar-group">
+      <button class="toolbtn active" data-mode="translate" title="Taşı (G)">✥</button>
+      <button class="toolbtn" data-mode="rotate" title="Döndür (R)">⟳</button>
+      <button class="toolbtn" data-mode="scale" title="Ölçekle (S)">⤢</button>
+    </div>
+    <div class="toolbar-group">
+      <button class="toolbtn" id="viewTop" title="Üst görünüş">Üst</button>
+      <button class="toolbtn" id="viewFront" title="Ön görünüş">Ön</button>
+      <button class="toolbtn" id="viewIso" title="İzometrik görünüş">İzo</button>
+    </div>
+    <div class="toolbar-spacer"></div>
+    <div class="canvas-hint">SOL TIK: seç • SÜRÜKLE: döndür • TEKERLEK: yakınlaş</div>
+    <div class="toolbar-group"><button class="toolbtn active" id="gridToggle" title="Izgarayı göster/gizle">▦</button><button class="toolbtn" id="axesToggle" title="Eksenleri göster/gizle">⌖</button></div>
+  </div>
+  <div class="canvas-bottom"><div class="status-pill" id="selectionStatus">2 nesne • Hazır düzenek</div><div class="axis-legend"><span><b>X</b> Kırmızı</span><span><b>Y</b> Yeşil</span><span><b>Z</b> Mavi</span></div></div>
+</main>
+<aside class="inspector">
+  <div class="inspector-head"><h3>Özellikler</h3><span id="objectTypeLabel">NESNE YOK</span></div>
+  <div id="emptyInspector" class="empty-inspector"><div class="empty-icon">⌖</div><strong>Bir parça seç</strong><p>Model üzerinde bir nesneye tıklayarak konum, ölçü, açı ve malzeme özelliklerini düzenleyebilirsin.</p></div>
+  <div id="propertyPanel" class="hidden">
+    <div class="panel-section">
+      <div class="section-title">Nesne bilgisi <span>01</span></div>
+      <div class="field"><label>Parça adı</label><input id="propName" type="text" value=""></div>
+      <div class="field"><label>Parça türü</label><input id="propType" type="text" disabled></div>
+    </div>
+    <div class="panel-section">
+      <div class="section-title">Konum (mm) <span>02</span></div>
+      <div class="field-row three">
+        <div class="field"><label>X</label><input id="posX" type="number" step=".1"></div><div class="field"><label>Y</label><input id="posY" type="number" step=".1"></div><div class="field"><label>Z</label><input id="posZ" type="number" step=".1"></div>
+      </div>
+      <div class="section-title" style="margin-top:14px">Döndürme (°)</div>
+      <div class="field-row three">
+        <div class="field"><label>X</label><input id="rotX" type="number" step="1"></div><div class="field"><label>Y</label><input id="rotY" type="number" step="1"></div><div class="field"><label>Z</label><input id="rotZ" type="number" step="1"></div>
+      </div>
+    </div>
+    <div class="panel-section" id="paramSection">
+      <div class="section-title">Parametrik ölçüler <span>03</span></div>
+      <div id="gearParams">
+        <div class="field-row"><div class="field"><label>Diş sayısı</label><input id="gearTeeth" type="number" min="6" max="100" step="1"></div><div class="field"><label modül (mm)</label><input id="gearModule" type="number" min=".2" max="5" step=".05"></div></div>
+        <div class="field-row"><div class="field"><label>Gövde kalınlığı</label><input id="gearThickness" type="number" min=".2" max="20" step=".1"></div><div class="field"><label>Mil deliği çapı</label><input id="gearBore" type="number" min="0" max="20" step=".1"></div></div>
+      </div>
+      <div id="genericParams" class="hidden">
+        <div class="field-row"><div class="field"><label>Genişlik</label><input id="dimX" type="number" step=".1"></div><div class="field"><label>Yükseklik</label><input id="dimY" type="number" step=".1"></div></div>
+        <div class="field"><label>Derinlik / uzunluk</label><input id="dimZ" type="number" step=".1"></div>
+      </div>
+    </div>
+    <div class="panel-section">
+      <div class="section-title">Malzeme rengi <span>04</span></div>
+      <div class="swatches" id="colorSwatches">
+        <button class="swatch active" data-color="#53c9a0" style="background:#53c9a0"></button><button class="swatch" data-color="#6e9dff" style="background:#6e9dff"></button><button class="swatch" data-color="#e5a64b" style="background:#e5a64b"></button><button class="swatch" data-color="#c4ccd4" style="background:#c4ccd4"></button><button class="swatch" data-color="#d97982" style="background:#d97982"></button><button class="swatch" data-color="#a78bfa" style="background:#a78bfa"></button>
+      </div>
+    </div>
+    <div class="panel-section"><div class="panel-actions"><button class="btn" id="duplicateBtn">⧉ Kopyala</button><button class="btn danger" id="deleteBtn">⌫ Sil</button></div></div>
+  </div>
+</aside>
+</div>
+<div class="modal-backdrop" id="modalBackdrop"><div class="modal" id="modalContent"></div></div>
+<div class="toast" id="toast"></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { TransformControls } from 'three/addons/controls/TransformControls.js';
+import { STLExporter } from 'three/addons/exporters/STLExporter.js';
+
+const $ = (id) => document.getElementById(id);
+const viewport = $('viewport');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b1119);
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1000);
+camera.position.set(10, 11, 15);
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+viewport.appendChild(renderer.domElement);
+const orbit = new OrbitControls(camera, renderer.domElement);
+orbit.enableDamping = true; orbit.dampingFactor = .07; orbit.target.set(0,0,0);
+const transform = new TransformControls(camera, renderer.domElement);
+scene.add(transform.getHelper());
+transform.addEventListener('dragging-changed', e => { orbit.enabled = !e.value; });
+transform.addEventListener('objectChange', () => updatePropertyFields());
+scene.add(new THREE.HemisphereLight(0xd8ecff,0x28303a,2.1));
+const keyLight = new THREE.DirectionalLight(0xffffff,3.2); keyLight.position.set(8,14,10); keyLight.castShadow=true; scene.add(keyLight);
+const fillLight = new THREE.DirectionalLight(0x79b9ff,1.2); fillLight.position.set(-10,5,-8); scene.add(fillLight);
+const grid = new THREE.GridHelper(40,40,0x3a5364,0x20303d); grid.position.y=-.015; scene.add(grid);
+const axes = new THREE.AxesHelper(3); scene.add(axes);
+const objects = [];
+let selected = null;
+let projectName = 'Dişli Mekanizması';
+let currentUser = null;
+let firebase = null;
+const palette = ['#53c9a0','#6e9dff','#e5a64b','#c4ccd4','#d97982','#a78bfa'];
+
+function mat(color){return new THREE.MeshStandardMaterial({color:color||'#53c9a0',metalness:.48,roughness:.34});}
+function gearShape(teeth,module,bore){
+  const shape = new THREE.Shape();
+  const pitch = teeth*module/2, root = Math.max(.2,pitch-1.25*module), outer = pitch+module;
+  const toothAngle = Math.PI*2/teeth;
+  const offsets = [-.5,-.32,-.22,.22,.32,.5];
+  const radii = [root,root,outer,outer,root,root];
+  for(let i=0;i<teeth;i++){
+    for(let j=0;j<offsets.length;j++){
+      const a = i*toothAngle + offsets[j]*toothAngle;
+      const x = Math.cos(a)*radii[j], y = Math.sin(a)*radii[j];
+      if(i===0&&j===0) shape.moveTo(x,y); else shape.lineTo(x,y);
+    }
+  }
+  shape.closePath();
+  if(bore>0){const hole=new THREE.Path();hole.absarc(0,0,bore/2,0,Math.PI*2,true);shape.holes.push(hole);}
+  return shape;
+}
+function addCylinderBetween(group,a,b,radius,color){
+  const start=new THREE.Vector3(...a), end=new THREE.Vector3(...b), dir=new THREE.Vector3().subVectors(end,start);
+  const mesh=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,dir.length(),24),mat(color));
+  mesh.position.copy(start).add(end).multiplyScalar(.5); mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize()); mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh;
+}
+function rootMeta(group,type,name,params,color){
+  group.userData={isPart:true,type,name,params:JSON.parse(JSON.stringify(params||{})),color:color||'#53c9a0'};
+  group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.userData.root=group;}});
+  objects.push(group);scene.add(group);return group;
+}
+function buildPart(type,params={},color='#53c9a0'){
+  const g=new THREE.Group();
+  const m=mat(color);
+  if(type==='gear'){
+    const p={teeth:params.teeth??20,module:params.module??.35,thickness:params.thickness??.55,bore:params.bore??.4};
+    const geom=new THREE.ExtrudeGeometry(gearShape(p.teeth,p.module,p.bore),{depth:p.thickness,bevelEnabled:false,curveSegments:2});
+    const body=new THREE.Mesh(geom,m);body.position.z=-p.thickness/2;g.add(body);
+    const hubRadius=Math.max(p.bore/2+.04,Math.min(p.module*p.teeth*.16,.72));
+    const hub=new THREE.Mesh(new THREE.CylinderGeometry(hubRadius,hubRadius,p.thickness*.55,48),m);hub.rotation.x=Math.PI/2;hub.position.z=p.thickness*.12;g.add(hub);
+    return rootMeta(g,type,'Düz dişli • '+p.teeth+'T',p,color);
+  }
+  if(type==='rack'){
+    const p={length:7,width:1.2,height:.6,teeth:14}; const base=new THREE.Mesh(new THREE.BoxGeometry(p.length,p.width,p.height),m);g.add(base);
+    const step=p.length/p.teeth;
+    for(let i=0;i<p.teeth;i++){const t=new THREE.Mesh(new THREE.BoxGeometry(step*.52,p.width,p.height*.78),m);t.position.set(-p.length/2+step*(i+.5),p.width*.0,p.height*.85);g.add(t);}
+    return rootMeta(g,type,'Kremayer',p,color);
+  }
+  if(type==='pulley'){
+    const p={radius:2,width:.9,bore:.45};const disk=new THREE.Mesh(new THREE.CylinderGeometry(p.radius,p.radius,p.width,64),m);disk.rotation.x=Math.PI/2;g.add(disk);
+    const hub=new THREE.Mesh(new THREE.CylinderGeometry(.7,.7,p.width*1.5,48),m);hub.rotation.x=Math.PI/2;g.add(hub);
+    const groove=new THREE.Mesh(new THREE.TorusGeometry(p.radius*.88,.12,10,64),new THREE.MeshStandardMaterial({color:0x17232d,metalness:.35,roughness:.55}));g.add(groove);
+    return rootMeta(g,type,'Kayış kasnağı',p,color);
+  }
+  if(type==='crank'){
+    const p={length:5,throw:1.15,shaftRadius:.22,webRadius:1.05};
+    const shaft=new THREE.Mesh(new THREE.CylinderGeometry(p.shaftRadius,p.shaftRadius,p.length,32),m);shaft.rotation.z=Math.PI/2;g.add(shaft);
+    for(const x of [-.8,.8]){const web=new THREE.Mesh(new THREE.CylinderGeometry(p.webRadius,.92,.22,48),m);web.rotation.z=Math.PI/2;web.position.set(x,p.throw/2,0);g.add(web);}
+    const pin=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,1.55,32),m);pin.rotation.z=Math.PI/2;pin.position.set(0,p.throw,0);g.add(pin);
+    return rootMeta(g,type,'Krank mili',p,color);
+  }
+  if(type==='rod'){
+    const p={length:3.2,bigEnd:1.05,smallEnd:.55,width:.42};
+    addCylinderBetween(g,[0,-p.length/2,0],[0,p.length/2,0],.19,color);
+    for(const y of [-p.length/2,p.length/2]){const ring=new THREE.Mesh(new THREE.TorusGeometry(y<0?.42:.25,.14,16,40),m);ring.position.y=y;g.add(ring);const cap=new THREE.Mesh(new THREE.CylinderGeometry(y<0?.26:.16,y<0?.26:.16,.16,32),m);cap.rotation.x=Math.PI/2;cap.position.set(0,y,0);g.add(cap);}
+    return rootMeta(g,type,'Biyel kolu',p,color);
+  }
+  if(type==='piston'){
+    const p={diameter:2.2,height:2.2,pin:0.75};const body=new THREE.Mesh(new THREE.CylinderGeometry(p.diameter/2,p.diameter/2*.92,p.height,64),m);g.add(body);
+    for(let y of [.55,.72,.89]){const ring=new THREE.Mesh(new THREE.TorusGeometry(p.diameter*.49,.055,10,64),new THREE.MeshStandardMaterial({color:0x303d47,metalness:.7,roughness:.3}));ring.position.y=y;g.add(ring);}
+    const pin=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,p.diameter*1.2,32),new THREE.MeshStandardMaterial({color:0xb5c4ce,metalness:.85,roughness:.22}));pin.rotation.z=Math.PI/2;pin.position.y=-.25;g.add(pin);
+    return rootMeta(g,type,'Piston',p,color);
+  }
+  if(type==='bearing'){
+    const p={outer:2.5,inner:1.2,width:.75};const shape=new THREE.Shape();shape.absarc(0,0,p.outer/2,0,Math.PI*2,false);const hole=new THREE.Path();hole.absarc(0,0,p.inner/2,0,Math.PI*2,true);shape.holes.push(hole);
+    const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:p.width,bevelEnabled:false,curveSegments:64}),m);mesh.position.z=-p.width/2;g.add(mesh);
+    const innerMat=new THREE.MeshStandardMaterial({color:0xc7d3dc,metalness:.9,roughness:.2});
+    const inner=new THREE.Mesh(new THREE.TorusGeometry(p.inner/2+.06,.1,12,64),innerMat);g.add(inner);
+    return rootMeta(g,type,'Rulman',p,color);
+  }
+  if(type==='shaft'){
+    const p={length:6,diameter:.55};const mesh=new THREE.Mesh(new THREE.CylinderGeometry(p.diameter/2,p.diameter/2,p.length,48),m);mesh.rotation.z=Math.PI/2;g.add(mesh);
+    return rootMeta(g,type,'Mil',p,color);
+  }
+  if(type==='nut'){
+    const p={width:1.3,height:.65,bore:.45};const shape=new THREE.Shape();const r=p.width/Math.sqrt(3);for(let i=0;i<6;i++){const a=i*Math.PI/3;const x=Math.cos(a)*r,y=Math.sin(a)*r;if(i===0)shape.moveTo(x,y);else shape.lineTo(x,y);}shape.closePath();const hole=new THREE.Path();hole.absarc(0,0,p.bore/2,0,Math.PI*2,true);shape.holes.push(hole);
+    const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:p.height,bevelEnabled:false}),m);mesh.position.z=-p.height/2;g.add(mesh);
+    return rootMeta(g,type,'Altıgen somun',p,color);
+  }
+  if(type==='plate'){
+    const p={width:8,height:.35,depth:5};const mesh=new THREE.Mesh(new THREE.BoxGeometry(p.width,p.height,p.depth),m);g.add(mesh);
+    return rootMeta(g,type,'Montaj plakası',p,color);
+  }
+  const p={width:2,height:2,depth:2};const mesh=new THREE.Mesh(new THREE.BoxGeometry(p.width,p.height,p.depth),m);g.add(mesh);
+  return rootMeta(g,'box','Kutu / blok',p,color);
+}
+const labels={gear:'Düz dişli',rack:'Kremayer',pulley:'Kasnak',crank:'Krank mili',rod:'Biyel kolu',piston:'Piston',bearing:'Rulman',shaft:'Mil',nut:'Somun',plate:'Montaj plakası',box:'Kutu / blok'};
+function addPart(type,opts={}){
+  const obj=buildPart(type,opts.params||{},opts.color||'#53c9a0');
+  obj.position.set(opts.x??0,opts.y??1.2,opts.z??0);
+  if(opts.rotation)obj.rotation.set(opts.rotation[0],opts.rotation[1],opts.rotation[2]);
+  selectObject(obj);setStatus(labels[type]+' eklendi');return obj;
+}
+function selectObject(obj){
+  selected=obj||null;
+  if(selected){transform.attach(selected);$('emptyInspector').classList.add('hidden');$('propertyPanel').classList.remove('hidden');$('objectTypeLabel').textContent=(labels[selected.userData.type]||'PARÇA').toUpperCase();fillProperties();}
+  else{transform.detach();$('emptyInspector').classList.remove('hidden');$('propertyPanel').classList.add('hidden');$('objectTypeLabel').textContent='NESNE YOK';}
+  $('selectionStatus').textContent=objects.length+' nesne • '+(selected?selected.userData.name:'Seçim yok');
+}
+function fillProperties(){
+  if(!selected)return;const d=selected.userData;
+  $('propName').value=d.name;$('propType').value=labels[d.type]||d.type;
+  updatePropertyFields();
+  const isGear=d.type==='gear';$('gearParams').classList.toggle('hidden',!isGear);$('genericParams').classList.toggle('hidden',isGear);
+  if(isGear){$('gearTeeth').value=d.params.teeth;$('gearModule').value=d.params.module;$('gearThickness').value=d.params.thickness;$('gearBore').value=d.params.bore;}
+  else{$('dimX').value=d.params.width??d.params.length??d.params.outer??2;$('dimY').value=d.params.height??d.params.width??1;$('dimZ').value=d.params.depth??d.params.length??d.params.width??2;}
+  document.querySelectorAll('.swatch').forEach(b=>b.classList.toggle('active',b.dataset.color.toLowerCase()===d.color.toLowerCase()));
+}
+function updatePropertyFields(){
+  if(!selected)return;
+  ['X','Y','Z'].forEach((axis,i)=>{$('pos'+axis).value=selected.position.getComponent(i).toFixed(2);$('rot'+axis).value=THREE.MathUtils.radToDeg(selected.rotation.getComponent(i)).toFixed(1);});
+}
+function commitTransform(){
+  if(!selected)return;
+  ['X','Y','Z'].forEach((axis,i)=>{const p=parseFloat($('pos'+axis).value);const r=parseFloat($('rot'+axis).value);if(Number.isFinite(p))selected.position.setComponent(i,p);if(Number.isFinite(r))selected.rotation.setComponent(i,THREE.MathUtils.degToRad(r));});
+}
+['X','Y','Z'].forEach(axis=>{$('pos'+axis).addEventListener('change',commitTransform);$('rot'+axis).addEventListener('change',commitTransform);});
+$('propName').addEventListener('change',()=>{if(selected){selected.userData.name=$('propName').value||labels[selected.userData.type];$('selectionStatus').textContent=objects.length+' nesne • '+selected.userData.name;}});
+function rebuildSelected(params){
+  if(!selected)return;const old=selected;const type=old.userData.type;const color=old.userData.color;const pos=old.position.clone(),rot=old.rotation.clone(),scale=old.scale.clone(),name=old.userData.name;
+  const idx=objects.indexOf(old);scene.remove(old);objects.splice(idx,1);
+  const neo=buildPart(type,params,color);neo.position.copy(pos);neo.rotation.copy(rot);neo.scale.copy(scale);neo.userData.name=name;selectObject(neo);
+}
+['gearTeeth','gearModule','gearThickness','gearBore'].forEach(id=>$(id).addEventListener('change',()=>{
+  if(!selected||selected.userData.type!=='gear')return;
+  const p={teeth:Math.max(6,Math.min(100,parseInt($('gearTeeth').value)||20)),module:Math.max(.2,parseFloat($('gearModule').value)||.35),thickness:Math.max(.2,parseFloat($('gearThickness').value)||.55),bore:Math.max(0,parseFloat($('gearBore').value)||0)};
+  rebuildSelected(p);
+}));
+['dimX','dimY','dimZ'].forEach(id=>$(id).addEventListener('change',()=>{
+  if(!selected||selected.userData.type==='gear')return;const p={...selected.userData.params};p.width=parseFloat($('dimX').value)||p.width;p.height=parseFloat($('dimY').value)||p.height;p.depth=parseFloat($('dimZ').value)||p.depth;p.length=p.length??p.depth;
+  if(selected.userData.type==='box'||selected.userData.type==='plate'){rebuildSelected(p);toast('Ölçüler güncellendi');}
+}));
+document.querySelectorAll('.swatch').forEach(b=>b.addEventListener('click',()=>{if(!selected)return;selected.userData.color=b.dataset.color;selected.traverse(o=>{if(o.isMesh&&o.material&&o.material.color&&o.material.color.getHexString()!=='17232d'&&o.material.color.getHexString()!=='303d47'&&o.material.color.getHexString()!=='b5c4ce'){o.material.color.set(b.dataset.color);}});fillProperties();}));
+$('duplicateBtn').addEventListener('click',()=>{if(!selected)return;const d=selected.userData;const copy=buildPart(d.type,d.params,d.color);copy.position.copy(selected.position).add(new THREE.Vector3(1.5,0,1.5));copy.rotation.copy(selected.rotation);copy.userData.name=d.name+' kopya';selectObject(copy);});
+$('deleteBtn').addEventListener('click',()=>{if(!selected)return;scene.remove(selected);objects.splice(objects.indexOf(selected),1);selectObject(null);$('selectionStatus').textContent=objects.length+' nesne • Seçim yok';});
+document.querySelectorAll('[data-part]').forEach(el=>el.addEventListener('click',()=>addPart(el.dataset.part)));
+document.querySelectorAll('[data-mode]').forEach(el=>el.addEventListener('click',()=>{transform.setMode(el.dataset.mode);document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b===el));}));
+$('viewTop').addEventListener('click',()=>{camera.position.set(0,20,.001);orbit.target.set(0,0,0);});
+$('viewFront').addEventListener('click',()=>{camera.position.set(0,1,22);orbit.target.set(0,0,0);});
+$('viewIso').addEventListener('click',()=>{camera.position.set(10,11,15);orbit.target.set(0,0,0);});
+$('gridToggle').addEventListener('click',()=>{grid.visible=!grid.visible;$('gridToggle').classList.toggle('active',grid.visible);});
+$('axesToggle').addEventListener('click',()=>{axes.visible=!axes.visible;$('axesToggle').classList.toggle('active',axes.visible);});
+renderer.domElement.addEventListener('pointerdown',e=>{
+  if(transform.dragging)return;const rect=renderer.domElement.getBoundingClientRect();const mouse=new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);
+  const ray=new THREE.Raycaster();ray.setFromCamera(mouse,camera);const hits=ray.intersectObjects(objects,true);
+  if(hits.length){let obj=hits[0].object;while(obj&&!obj.userData.root)obj=obj.parent;selectObject(obj?obj.userData.root:null);}else selectObject(null);
+});
+window.addEventListener('keydown',e=>{if(['INPUT','TEXTAREA'].includes(document.activeElement.tagName))return;if(e.key.toLowerCase()==='g')transform.setMode('translate');if(e.key.toLowerCase()==='r')transform.setMode('rotate');if(e.key.toLowerCase()==='s')transform.setMode('scale');if(e.key==='Delete'&&selected)$('deleteBtn').click();});
+function resize(){const w=viewport.clientWidth,h=viewport.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);}
+window.addEventListener('resize',resize);resize();
+
+function toast(message){const t=$('toast');t.textContent=message;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),2400);}
+function setStatus(message){$('saveStatus').textContent=message;}
+function animate(){requestAnimationFrame(animate);orbit.update();renderer.render(scene,camera);}animate();
+
+function seedAssembly(){
+  const g1=addPart('gear',{params:{teeth:20,module:.35,thickness:.55,bore:.4},x:-3.5,y:0,z:0});
+  const g2=addPart('gear',{params:{teeth:20,module:.35,thickness:.55,bore:.4},x:3.5,y:0,z:0,rotation:[0,0,Math.PI/20]});
+  g1.userData.name='Tahrik dişlisi • 20T';g2.userData.name='Çıkış dişlisi • 20T';selectObject(null);
+  $('selectionStatus').textContent='2 nesne • Hazır dişli çifti';
+}
+seedAssembly();
+
+function serializeProject(){
+  return {name:projectName,version:1,updatedAt:new Date().toISOString(),objects:objects.map(o=>({type:o.userData.type,name:o.userData.name,params:o.userData.params,color:o.userData.color,position:o.position.toArray(),rotation:o.rotation.toArray(),scale:o.scale.toArray()}))};
+}
+function loadProject(data){
+  objects.slice().forEach(o=>scene.remove(o));objects.length=0;selectObject(null);
+  projectName=data.name||'Adsız proje';$('projectNameLabel').textContent=projectName;
+  (data.objects||[]).forEach(item=>{const o=buildPart(item.type,item.params,item.color);o.userData.name=item.name||labels[item.type];o.position.fromArray(item.position||[0,1,0]);o.rotation.fromArray(item.rotation||[0,0,0]);o.scale.fromArray(item.scale||[1,1,1]);});
+  $('selectionStatus').textContent=objects.length+' nesne • Proje yüklendi';setStatus('Proje yüklendi');
+}
+function saveLocal(){
+  const data=serializeProject();const list=JSON.parse(localStorage.getItem('mechlab-projects')||'{}');
+  const key=data.name.trim()||'Adsız proje';list[key]=data;localStorage.setItem('mechlab-projects',JSON.stringify(list));
+  setStatus('Yerel olarak kaydedildi');return data;
+}
+async function firebaseModules(){
+  if(firebase)return firebase;
+  const cfgText=localStorage.getItem('mechlab-firebase-config');
+  if(!cfgText)throw new Error('Firebase yapılandırması henüz eklenmedi.');
+  const [appMod,authMod,storeMod]=await Promise.all([
+    import('https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js'),
+    import('https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js'),
+    import('https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js')
+  ]);
+  const config=JSON.parse(cfgText);const app=appMod.getApps().length?appMod.getApp():appMod.initializeApp(config);
+  const auth=authMod.getAuth(app);const db=storeMod.getFirestore(app);
+  firebase={app,auth,db,...authMod,...storeMod};return firebase;
+}
+async function googleSignIn(){
+  try{
+    const f=await firebaseModules();const provider=new f.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
+    const result=await f.signInWithPopup(f.auth,provider);currentUser=result.user;
+    try{await f.setDoc(f.doc(f.db,'users',currentUser.uid),{displayName:currentUser.displayName||'',email:currentUser.email||'',photoURL:currentUser.photoURL||'',updatedAt:f.serverTimestamp()},{merge:true});}catch(e){console.warn('Profil buluta yazılamadı',e);}
+    updateAccountUI();closeModal();toast('Google hesabıyla giriş yapıldı');
+  }catch(e){console.error(e);toast(e.message||'Google ile giriş yapılamadı');}
+}
+function updateAccountUI(){
+  if(currentUser){$('accountLabel').textContent=(currentUser.displayName||'Hesabım').split(' ')[0];$('avatarInitial').innerHTML=currentUser.photoURL?'<img src="'+currentUser.photoURL+'" alt="">':(currentUser.displayName||'M').charAt(0).toUpperCase();}
+  else{$('accountLabel').textContent='Hesap';$('avatarInitial').textContent='?';}
+}
+async function saveCloud(data){
+  if(!currentUser)return false;
+  try{const f=await firebaseModules();const id=(data.name||'proje').toLowerCase().replace(/[^a-z0-9ğüşöçıİĞÜŞÖÇ-]+/gi,'-').slice(0,48)||'proje';await f.setDoc(f.doc(f.db,'users',currentUser.uid,'projects',id),data);return true;}
+  catch(e){console.warn('Bulut kaydı yapılamadı',e);return false;}
+}
+async function listCloud(){
+  if(!currentUser)return [];
+  try{const f=await firebaseModules();const snap=await f.getDocs(f.collection(f.db,'users',currentUser.uid,'projects'));return snap.docs.map(d=>d.data());}catch(e){console.warn(e);return [];}
+}
+$('saveBtn').addEventListener('click',async()=>{
+  const data=saveLocal();if(currentUser){const ok=await saveCloud(data);if(ok){setStatus('Buluta kaydedildi');toast('Proje hesabına kaydedildi');}else toast('Yerel kaydedildi • Bulut kaydı ayarını kontrol et');}
+  else toast('Proje bu tarayıcıya kaydedildi');
+});
+$('newProjectBtn').addEventListener('click',()=>{
+  const name=prompt('Yeni projenin adı:','Yeni mekanizma');if(!name)return;projectName=name;$('projectNameLabel').textContent=name;
+  objects.slice().forEach(o=>scene.remove(o));objects.length=0;selectObject(null);$('selectionStatus').textContent='0 nesne • Boş çalışma alanı';setStatus('Yeni proje');toast('Boş tasarım alanı hazır');
+});
+$('assemblyBtn').addEventListener('click',()=>{
+  projectName='Krank - Piston Düzeneği';$('projectNameLabel').textContent=projectName;objects.slice().forEach(o=>scene.remove(o));objects.length=0;
+  addPart('crank',{x:-1,y:1.5,z:0});addPart('rod',{x:1.9,y:2,z:0,rotation:[0,0,-.35]});addPart('piston',{x:3.8,y:2.5,z:0});selectObject(null);$('selectionStatus').textContent='3 nesne • Krank-piston düzeneği';toast('Örnek düzenek eklendi');
+});
+$('projectsBtn').addEventListener('click',showProjects);
+$('exportBtn').addEventListener('click',()=>{
+  if(!objects.length){toast('Dışa aktarılacak parça yok');return;}
+  const exporter=new STLExporter();const group=new THREE.Group();objects.forEach(o=>group.add(o.clone()));group.updateMatrixWorld(true);
+  const stl=exporter.parse(group,{binary:true});const blob=new Blob([stl],{type:'application/octet-stream'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=(projectName.replace(/[^a-z0-9-_ğüşöçı]/gi,'_')||'mechlab')+'.stl';a.click();URL.revokeObjectURL(url);toast('STL dosyası oluşturuldu');
+});
+function showModal(content){$('modalContent').innerHTML=content;$('modalBackdrop').classList.add('show');}
+function closeModal(){$('modalBackdrop').classList.remove('show');}
+$('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal();});
+function showAccount(){
+  if(currentUser){
+    showModal('<h2>Hesabım</h2><div class="user-row"><div class="avatar">'+(currentUser.photoURL?'<img src="'+currentUser.photoURL+'">':(currentUser.displayName||'M').charAt(0))+'</div><div><strong>'+escapeHtml(currentUser.displayName||'Google kullanıcısı')+'</strong><span>'+escapeHtml(currentUser.email||'')+'</span></div></div><p>Projelerini bu tarayıcıya kaydedebilir, Firebase etkinse hesabınla buluta senkronize edebilirsin.</p><div class="modal-actions"><button class="btn" id="accountSettings">Firebase ayarları</button><button class="btn danger" id="signOutBtn">Çıkış yap</button><button class="btn primary" id="accountClose">Kapat</button></div>');
+    $('accountClose').onclick=closeModal;$('accountSettings').onclick=showFirebaseSetup;
+    $('signOutBtn').onclick=async()=>{try{const f=await firebaseModules();await f.signOut(f.auth);}catch(e){}currentUser=null;updateAccountUI();closeModal();toast('Oturum kapatıldı');};
+  }else{
+    showModal('<h2>MECHLAB hesabı</h2><p>Google hesabınla giriş yap. Tasarımlarını hesabına bağlamak için Firebase yapılandırması bir kez eklenir.</p><button class="btn google-btn" id="googleLogin"><span class="google-g">G</span> Google ile devam et</button><div class="modal-note">Google girişi, senin oluşturacağın Firebase projesiyle etkinleşir. Henüz yapılandırılmadıysa önce ayar ekranını aç.</div><div class="modal-actions"><button class="btn" id="firebaseSetupBtn">Google girişini kur</button><button class="btn primary" id="accountClose">Kapat</button></div>');
+    $('googleLogin').onclick=googleSignIn;$('firebaseSetupBtn').onclick=showFirebaseSetup;$('accountClose').onclick=closeModal;
+  }
+}
+function showFirebaseSetup(){
+  const current=localStorage.getItem('mechlab-firebase-config')||'{\n  "apiKey": "FIREBASE_API_KEY",\n  "authDomain": "proje-id.firebaseapp.com",\n  "projectId": "proje-id",\n  "appId": "FIREBASE_APP_ID"\n}';
+  showModal('<h2>Google girişini bağla</h2><p>Firebase Console’da bir proje oluştur, Authentication → Sign-in method bölümünden Google’ı etkinleştir ve Web uygulaması yapılandırmasını buraya yapıştır.</p><div class="field"><label>Firebase Web App config (JSON)</label><textarea id="firebaseConfigInput" spellcheck="false"></textarea></div><div class="modal-note">Ayrıca Firebase Authentication’da kullandığın site alan adını Authorized domains listesine ekle. Bulut kaydı için Firestore Database oluştur ve README’deki güvenlik kurallarını ekle.</div><div class="modal-actions"><button class="btn" id="configCancel">Vazgeç</button><button class="btn primary" id="configSave">Ayarları kaydet</button></div>');
+  $('firebaseConfigInput').value=current;$('configCancel').onclick=showAccount;
+  $('configSave').onclick=()=>{try{const cfg=JSON.parse($('firebaseConfigInput').value);if(!cfg.apiKey||!cfg.authDomain||!cfg.projectId||!cfg.appId)throw new Error('apiKey, authDomain, projectId ve appId alanları gerekli.');localStorage.setItem('mechlab-firebase-config',JSON.stringify(cfg));firebase=null;toast('Firebase ayarları kaydedildi');showAccount();}catch(e){toast('JSON hatası: '+e.message);}};
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function showProjects(){
+  const local=Object.values(JSON.parse(localStorage.getItem('mechlab-projects')||'{}'));const cloud=await listCloud();
+  const all=local.slice();cloud.forEach(c=>{if(!all.some(x=>x.name===c.name))all.push(c);});
+  let html='<h2>Projelerim</h2><p>Bu tarayıcıya kaydedilen projeler'+(currentUser?' ve Google hesabınla senkronize edilenler':'')+'.</p>';
+  if(!all.length)html+='<div class="modal-note">Henüz kayıtlı proje yok. Üstteki Kaydet düğmesiyle ilk projenin kaydını oluştur.</div>';
+  all.forEach((p,i)=>{html+='<div class="user-row" style="justify-content:space-between"><div><strong>'+escapeHtml(p.name||'Adsız proje')+'</strong><span>'+(p.objects||[]).length+' parça • '+new Date(p.updatedAt||Date.now()).toLocaleDateString('tr-TR')+'</span></div><button class="btn" data-load-index="'+i+'">Aç</button></div>';});
+  html+='<div class="modal-actions"><button class="btn primary" id="projectsClose">Kapat</button></div>';showModal(html);$('projectsClose').onclick=closeModal;
+  document.querySelectorAll('[data-load-index]').forEach(btn=>btn.onclick=()=>{loadProject(all[Number(btn.dataset.loadIndex)]);closeModal();});
+}
+$('accountBtn').addEventListener('click',showAccount);
+(async()=>{try{const f=await firebaseModules();f.onAuthStateChanged(f.auth,user=>{currentUser=user;updateAccountUI();});}catch(e){/* Firebase is optional until configured. */}})();
+</script>
+</body>
+</html>
